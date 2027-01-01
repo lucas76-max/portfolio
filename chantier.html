@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chantier — Lucas</title>
+<meta name="description" content="Chantier de Lucas : ses dépôts GitHub récents et ses commits de la semaine, en direct depuis l'API publique GitHub.">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lucas">
+<meta property="og:title" content="Chantier — Lucas">
+<meta property="og:description" content="Ce sur quoi Lucas bosse cette semaine : dépôts récents et commits des 7 derniers jours, en direct depuis GitHub.">
+<meta property="og:image" content="assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Lucas — vibecodeur, portfolio">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="assets/og.jpg">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face{
+    font-family:'Space Grotesk';
+    src:url('assets/fonts/space-grotesk-latin.woff2') format('woff2');
+    font-weight:300 700; font-style:normal; font-display:swap;
+  }
+  @font-face{
+    font-family:'JetBrains Mono';
+    src:url('assets/fonts/jetbrains-mono-latin.woff2') format('woff2');
+    font-weight:400 600; font-style:normal; font-display:swap;
+  }
+
+  :root{
+    --bg:#000000;
+    --bg-soft:#050505;
+    --ink:#f2f1ec;
+    --muted:#8a877d;
+    --line:rgba(242,241,236,.14);
+    --accent:#f2f1ec;
+    --accent-glow:rgba(242,241,236,.16);
+    --mono:'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    --sans:'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+    --ease:cubic-bezier(.2,.8,.2,1);
+    --ease-brut:cubic-bezier(.7,0,.3,1);
+    --pad:clamp(16px,4vw,64px);
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+  html{ -webkit-text-size-adjust:100%; scroll-behavior:smooth; }
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:var(--sans); font-weight:400; line-height:1.25;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  body.has-cursor{ cursor:none; }
+  a{ color:inherit; text-decoration:none; }
+  ul{ list-style:none; }
+  ::selection{ background:var(--accent); color:#000; }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:4px; }
+  [hidden]{ display:none !important; }
+
+  .mono{ font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; }
+  .wrap{ padding-left:var(--pad); padding-right:var(--pad); }
+  .sr-only{
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+    overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+  }
+
+  .skip{
+    position:fixed; z-index:10000; top:10px; left:var(--pad);
+    padding:9px 14px; background:var(--accent); color:#000;
+    font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; text-transform:uppercase;
+    transform:translateY(-200%); transition:transform .25s var(--ease);
+  }
+  .skip:focus{ transform:none; }
+
+  /* ============ PROGRESS BAR ============ */
+  .progress{
+    position:fixed; top:0; left:0; right:0; height:2px;
+    background:var(--accent);
+    transform:scaleX(0); transform-origin:left;
+    z-index:1000;
+    box-shadow:0 0 14px var(--accent-glow), 0 0 4px var(--accent);
+    will-change:transform;
+  }
+
+  /* ============ GRAIN ============ */
+  .grain{
+    position:fixed; inset:0; z-index:9999; pointer-events:none;
+    opacity:.05; mix-blend-mode:screen;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation:grain 6s steps(8) infinite;
+  }
+  @keyframes grain{
+    0%,100%{ transform:translate(0,0); }
+    10%{ transform:translate(-4%,-6%); }
+    30%{ transform:translate(3%,-2%); }
+    50%{ transform:translate(-2%,4%); }
+    70%{ transform:translate(4%,3%); }
+    90%{ transform:translate(-3%,-3%); }
+  }
+
+  /* ============ CURSOR ============ */
+  .cursor{
+    position:fixed; top:0; left:0; z-index:10000;
+    width:10px; height:10px; border-radius:50%;
+    background:var(--accent); pointer-events:none;
+    box-shadow:0 0 18px var(--accent-glow), 0 0 6px var(--accent);
+    transition:width .35s var(--ease), height .35s var(--ease);
+    will-change:transform;
+  }
+  .cursor.grow{ width:72px; height:72px; }
+  .cursor-ring{
+    position:fixed; top:0; left:0; z-index:9998;
+    width:44px; height:44px; border-radius:50%;
+    border:1px solid var(--accent); pointer-events:none; opacity:.55;
+    transition:width .4s var(--ease), height .4s var(--ease), opacity .4s;
+    will-change:transform;
+  }
+  .cursor-ring.grow{ width:110px; height:110px; opacity:.25; }
+
+  /* ============ TOP : retour + ronds sociaux ============ */
+  .top{
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    padding-top:clamp(22px,4vh,44px); padding-bottom:clamp(4px,1vh,10px);
+  }
+  .back{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; text-transform:uppercase;
+    transition:opacity .3s var(--ease);
+  }
+  .back:hover{ opacity:.65; }
+  .socials{ display:flex; gap:10px; }
+  .social{
+    width:44px; height:44px; border-radius:50%;
+    display:grid; place-items:center;
+    border:1px solid var(--line); color:var(--ink);
+    transition:background .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease);
+  }
+  .social svg{ width:19px; height:19px; fill:currentColor; display:block; }
+  .social:hover{ background:var(--ink); color:#000; border-color:var(--ink); }
+
+  /* ============ HERO ============ */
+  .hero-ch{ padding-top:clamp(34px,8vh,92px); padding-bottom:clamp(20px,4vh,44px); }
+  .eyebrow{ display:block; color:var(--muted); margin-bottom:clamp(16px,3vh,28px); }
+  .hero-ch h1{
+    font-size:clamp(3.1rem,15.2vw,14.5rem);
+    line-height:.82; letter-spacing:-.05em; font-weight:600;
+    text-transform:uppercase; overflow-wrap:anywhere;
+  }
+  .lead{
+    margin-top:clamp(20px,3.4vh,32px);
+    max-width:50ch;
+    font-size:clamp(1rem,1.25vw,1.18rem);
+    line-height:1.45; letter-spacing:-.01em;
+  }
+  .lead span{ color:var(--muted); }
+
+  .state{
+    display:flex; align-items:center; flex-wrap:wrap; gap:9px;
+    margin-top:clamp(16px,2.6vh,24px);
+    font-family:var(--mono); font-size:.66rem; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--muted);
+  }
+  .state .dot{
+    width:6px; height:6px; border-radius:50%; flex:none;
+    background:currentColor; opacity:.5;
+  }
+  .state[data-kind="live"]{ color:var(--ink); }
+  .state[data-kind="live"] .dot{
+    background:var(--accent); opacity:1; box-shadow:0 0 10px var(--accent-glow);
+    animation:pulse 2.6s var(--ease) infinite;
+  }
+  .state[data-kind="loading"] .dot{ animation:pulse 1.2s var(--ease) infinite; }
+  .state[data-kind="warn"] .dot{ opacity:.85; }
+  .state[data-kind="off"] .dot{ opacity:.3; }
+  @keyframes pulse{
+    0%,100%{ transform:scale(1); opacity:1; }
+    50%{ transform:scale(.6); opacity:.45; }
+  }
+
+  /* ============ SECTIONS ============ */
+  .section{ padding-top:clamp(56px,11vh,120px); }
+  .section-head{
+    display:flex; align-items:baseline; justify-content:space-between; gap:16px;
+    padding-bottom:18px; border-bottom:1px solid var(--line);
+  }
+  .section-head h2{
+    font-family:var(--mono); font-size:.72rem; font-weight:400;
+    letter-spacing:.06em; text-transform:uppercase;
+  }
+  .section-head > .mono{ color:var(--muted); white-space:nowrap; }
+  .section-head .idx{ font-style:normal; color:var(--accent); position:relative; }
+  .section-head .idx::after{
+    content:''; position:absolute; left:0; bottom:-2px;
+    width:100%; height:1px; background:var(--accent);
+    transform:scaleX(0); transform-origin:right;
+    transition:transform .8s var(--ease-brut) .3s;
+  }
+  .section-head.in .idx::after{ transform:scaleX(1); transform-origin:left; }
+
+  .notice{
+    display:flex; align-items:baseline; gap:8px;
+    margin-top:16px;
+    font-family:var(--mono); font-size:.64rem; letter-spacing:.05em;
+    color:var(--muted); line-height:1.6; text-transform:none;
+  }
+  .notice::before{ content:''; width:5px; height:5px; border-radius:50%; background:currentColor; flex:none; transform:translateY(-1px); }
+
+  /* ============ CETTE SEMAINE : stats ============ */
+  .stats{
+    display:flex; flex-wrap:wrap; gap:clamp(24px,5vw,72px);
+    margin-top:clamp(24px,4vh,42px);
+  }
+  .stat b{
+    display:block;
+    font-size:clamp(2.4rem,6vw,4.4rem); font-weight:500;
+    letter-spacing:-.04em; line-height:.95;
+  }
+  .stat span{
+    display:block; margin-top:9px;
+    font-family:var(--mono); font-size:.64rem; letter-spacing:.07em;
+    text-transform:uppercase; color:var(--muted);
+  }
+
+  /* ============ GRILLE DE CHALEUR ============ */
+  .heat-wrap{ margin-top:clamp(26px,4.4vh,46px); }
+  .heat-label{
+    display:block; margin-bottom:12px;
+    font-family:var(--mono); font-size:.62rem; letter-spacing:.07em;
+    text-transform:uppercase; color:var(--muted);
+  }
+  .heat{
+    width:100%; table-layout:fixed;
+    border-collapse:separate; border-spacing:3px;
+  }
+  .heat th, .heat td{ border-radius:2px; }
+  .heat thead th{
+    padding:4px 2px 8px; text-align:center;
+    font-family:var(--mono); font-size:.56rem; letter-spacing:.06em; font-weight:400;
+    text-transform:uppercase; color:var(--muted);
+  }
+  .heat thead th span{ display:block; }
+  .heat thead .dd{ margin-top:3px; color:rgba(242,241,236,.6); }
+  .heat thead th.today{ color:var(--ink); }
+  .heat thead th.today .dd{ color:var(--ink); }
+  .heat thead th.corner{ text-align:left; padding-left:0; color:var(--muted); width:34%; }
+  .heat tbody th{
+    padding:0 8px 0 0; text-align:left;
+    font-family:var(--mono); font-size:.64rem; font-weight:400; letter-spacing:.01em;
+    color:var(--ink);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .heat tbody tr:hover th{ color:var(--accent); }
+  .heat td{
+    height:34px; text-align:center; vertical-align:middle;
+    font-family:var(--mono); font-size:.66rem; font-weight:400;
+    background:rgba(242,241,236,.06); color:rgba(242,241,236,.4);
+  }
+  .heat td.on{ color:var(--ink); }
+  .heat td.hot{ color:#000; font-weight:600; }
+  .heat tfoot th, .heat tfoot td{ padding-top:8px; }
+  .heat tfoot th{
+    text-align:left; padding-left:0;
+    font-family:var(--mono); font-size:.58rem; letter-spacing:.07em; font-weight:400;
+    text-transform:uppercase; color:var(--muted);
+  }
+  .heat tfoot td{
+    background:transparent; height:auto;
+    font-family:var(--mono); font-size:.68rem; color:var(--muted);
+  }
+  .heat tfoot td.on{ color:var(--ink); }
+
+  /* ============ LISTE DES COMMITS ============ */
+  .commits{ margin-top:clamp(30px,5vh,50px); }
+  .commit{
+    display:grid; grid-template-columns:11.5rem 10rem minmax(0,1fr);
+    gap:18px; align-items:baseline;
+    padding:14px 0; border-top:1px solid var(--line);
+    transition:background .3s var(--ease), color .3s var(--ease), padding .3s var(--ease), border-color .3s var(--ease);
+  }
+  .commits li:last-child .commit{ border-bottom:1px solid var(--line); }
+  .commit:hover, .commit:focus-visible{
+    background:var(--ink); color:#000; border-color:var(--ink);
+    padding-left:10px; padding-right:10px;
+  }
+  .c-time, .c-repo{
+    font-family:var(--mono); font-size:.64rem; letter-spacing:.04em;
+    color:var(--muted); transition:color .3s var(--ease);
+  }
+  .c-time{ white-space:nowrap; }
+  .c-repo{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-transform:uppercase; }
+  .commit:hover .c-time, .commit:hover .c-repo,
+  .commit:focus-visible .c-time, .commit:focus-visible .c-repo{ color:rgba(0,0,0,.62); }
+  .c-msg{
+    font-size:clamp(.95rem,1.35vw,1.15rem); letter-spacing:-.01em; line-height:1.3;
+    overflow-wrap:anywhere;
+  }
+
+  /* ============ DÉPÔTS RÉCENTS (mêmes lignes que le portfolio) ============ */
+  .repos{ margin-top:clamp(8px,1.4vw,18px); }
+  .repo-row{
+    position:relative; display:grid;
+    grid-template-columns:3.2rem minmax(0,1fr) 8rem 4.6rem 7.6rem 2rem;
+    align-items:center; gap:16px;
+    padding:clamp(16px,2.3vw,26px) 0;
+    border-top:1px solid var(--line);
+    transition:background .45s var(--ease), color .45s var(--ease),
+               border-color .45s var(--ease), padding .45s var(--ease);
+  }
+  .repos li:last-child .repo-row{ border-bottom:1px solid var(--line); }
+  .repo-row::before{
+    content:''; position:absolute; left:0; top:0; bottom:0; width:3px;
+    background:var(--accent); box-shadow:0 0 14px var(--accent-glow);
+    transform:scaleY(0); transform-origin:bottom;
+    transition:transform .5s var(--ease);
+  }
+  .repo-row:hover, .repo-row:focus-visible{
+    background:var(--ink); color:#000; border-color:var(--ink);
+    padding-left:clamp(12px,1.6vw,22px); padding-right:clamp(12px,1.6vw,22px);
+  }
+  .repo-row:hover::before, .repo-row:focus-visible::before{
+    transform:scaleY(1); transform-origin:top; background:#000; box-shadow:none;
+  }
+  .num{
+    font-family:var(--mono); font-size:.72rem; letter-spacing:.06em;
+    color:var(--muted); align-self:start; transition:color .45s var(--ease);
+  }
+  .repo-row:hover .num, .repo-row:focus-visible .num{ color:#000; opacity:.55; }
+  .repo-main{ min-width:0; display:block; }
+  .repo-name{
+    display:block;
+    font-size:clamp(1.3rem,3vw,2.5rem); font-weight:500;
+    letter-spacing:-.035em; text-transform:uppercase; line-height:1.04;
+    overflow-wrap:break-word;
+    transition:transform .55s var(--ease);
+  }
+  .repo-row:hover .repo-name, .repo-row:focus-visible .repo-name{ transform:translateX(8px); }
+  .repo-desc{
+    display:block; margin-top:8px;
+    font-size:.93rem; line-height:1.4; letter-spacing:-.01em;
+    color:var(--muted); transition:color .45s var(--ease);
+  }
+  .repo-row:hover .repo-desc, .repo-row:focus-visible .repo-desc{ color:rgba(0,0,0,.72); }
+  .repo-mobile{
+    display:none; margin-top:8px;
+    font-family:var(--mono); font-size:.6rem; letter-spacing:.07em;
+    text-transform:uppercase; color:var(--muted); line-height:1.6;
+    transition:color .45s var(--ease);
+  }
+  .repo-row:hover .repo-mobile, .repo-row:focus-visible .repo-mobile{ color:rgba(0,0,0,.62); }
+  .repo-lang, .repo-stars, .repo-date{
+    font-family:var(--mono); font-size:.68rem; letter-spacing:.05em;
+    color:var(--muted); transition:color .45s var(--ease);
+  }
+  .repo-lang{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .repo-stars, .repo-date{ white-space:nowrap; }
+  .repo-date{ text-transform:uppercase; font-size:.62rem; }
+  .repo-row:hover .repo-lang, .repo-row:hover .repo-stars, .repo-row:hover .repo-date,
+  .repo-row:focus-visible .repo-lang, .repo-row:focus-visible .repo-stars, .repo-row:focus-visible .repo-date{ color:rgba(0,0,0,.62); }
+  .arrow{
+    font-size:1.4rem; line-height:1; justify-self:end;
+    transition:transform .5s var(--ease), color .45s var(--ease);
+  }
+  .repo-row:hover .arrow, .repo-row:focus-visible .arrow{ transform:translate(6px,-6px) rotate(8deg); color:#000; }
+
+  /* ============ ÉTAT VIDE / INDISPONIBLE ============ */
+  .empty{
+    margin-top:clamp(24px,4vh,40px);
+    border:1px solid var(--line); border-radius:2px;
+    padding:clamp(24px,4vw,44px);
+  }
+  .empty .big{
+    display:block; margin-bottom:14px;
+    font-size:clamp(2.6rem,7vw,5rem); font-weight:500; letter-spacing:-.04em;
+    line-height:.9; color:var(--muted);
+  }
+  .empty h3{
+    font-size:clamp(1.3rem,2.6vw,2rem); font-weight:500;
+    letter-spacing:-.03em; line-height:1.1;
+  }
+  .empty p{
+    margin-top:10px; max-width:52ch;
+    font-size:.95rem; line-height:1.45; color:var(--muted);
+  }
+  .empty a{ color:var(--ink); border-bottom:1px solid var(--line); transition:border-color .25s var(--ease); }
+  .empty a:hover{ border-color:var(--accent); }
+
+  /* ============ SQUELETTE DE CHARGEMENT ============ */
+  .sk{
+    display:block; border-radius:2px;
+    background:linear-gradient(90deg, rgba(242,241,236,.05), rgba(242,241,236,.13), rgba(242,241,236,.05));
+    background-size:200% 100%;
+    animation:shimmer 1.4s linear infinite;
+  }
+  .sk-line{ height:16px; margin-top:14px; }
+  .sk-row{ height:clamp(44px,6vw,66px); margin-top:14px; }
+  @keyframes shimmer{ to{ background-position:-200% 0; } }
+
+  /* ============ FOOTER ============ */
+  .footer{
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:14px;
+    margin-top:clamp(70px,13vh,150px);
+    padding-top:22px; padding-bottom:22px;
+    border-top:1px solid var(--line);
+  }
+  .footer span, .footer a{
+    font-family:var(--mono); font-size:.68rem; letter-spacing:.06em;
+    color:var(--muted); text-transform:uppercase;
+  }
+  .footer a{ transition:color .35s var(--ease); }
+  .footer a:hover{ color:var(--accent); }
+
+  /* ============ REVEAL ============ */
+  .reveal{
+    opacity:0; transform:translateY(24px);
+    transition:opacity .9s var(--ease), transform .9s var(--ease);
+  }
+  .reveal.in{ opacity:1; transform:none; }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width:900px){
+    .repo-row{ grid-template-columns:3.2rem minmax(0,1fr) 7rem 4.6rem 6.4rem 2rem; gap:12px; }
+  }
+  @media (max-width:720px){
+    .social{ width:40px; height:40px; }
+    .social svg{ width:17px; height:17px; }
+    .socials{ gap:8px; }
+    .cursor-ring{ display:none; }
+    .section-head{ gap:10px; }
+    .section-head > .mono{ font-size:.6rem; }
+
+    .stats{ gap:26px; }
+    .commit{
+      display:flex; flex-direction:column; gap:5px; align-items:flex-start;
+      gap:0;
+    }
+    .c-msg{ order:1; font-size:1rem; }
+    .c-repo{ order:2; margin-top:7px; max-width:100%; }
+    .c-time{ order:3; margin-top:3px; }
+    .commit:hover, .commit:focus-visible{ padding-left:8px; padding-right:8px; }
+
+    .repo-row{
+      grid-template-columns:2rem minmax(0,1fr); gap:12px; align-items:start;
+    }
+    .repo-lang, .repo-stars, .repo-date, .repo-row .arrow{ display:none; }
+    .repo-mobile{ display:block; }
+    .heat{ border-spacing:2px; }
+    .heat td{ height:30px; }
+    .heat tbody th{ font-size:.56rem; padding-right:5px; }
+    .heat thead th{ font-size:.5rem; }
+    .heat thead th.corner{ width:36%; }
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+      animation-duration:.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.001ms !important;
+      transition-delay:0ms !important;
+    }
+    html{ scroll-behavior:auto; }
+    .reveal{ opacity:1 !important; transform:none !important; }
+    .cursor, .cursor-ring, .grain{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+  <a class="skip" href="#main">Aller au contenu</a>
+  <div class="progress" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"></div>
+
+  <header class="top wrap">
+    <a class="back" href="/"><span aria-hidden="true">←</span> Lucas</a>
+    <nav class="socials" aria-label="Liens">
+      <a class="social" href="https://github.com/lucas76-max" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+      </a>
+      <a class="social" href="https://matrix.to/#/@lucas76:matrix.org" target="_blank" rel="noopener" aria-label="Matrix" title="Matrix">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M.632.55v22.9H2.28V24H0V0h2.28v.55zm7.043 7.26v1.157h.033c.309-.443.683-.784 1.117-1.024.433-.245.936-.365 1.5-.365.54 0 1.033.107 1.481.314.448.208.785.582 1.02 1.108.254-.374.6-.706 1.034-.992.434-.287.95-.43 1.546-.43.453 0 .872.056 1.26.167.388.11.716.286.993.53.276.245.489.559.646.951.152.392.23.863.23 1.417v5.728h-2.349V11.52c0-.286-.01-.559-.032-.812a1.755 1.755 0 0 0-.18-.66 1.106 1.106 0 0 0-.438-.448c-.194-.11-.457-.166-.785-.166-.332 0-.6.064-.803.189a1.38 1.38 0 0 0-.48.499 1.946 1.946 0 0 0-.231.696 5.56 5.56 0 0 0-.06.785v4.768h-2.35v-4.8c0-.254-.004-.503-.018-.752a2.074 2.074 0 0 0-.143-.688 1.052 1.052 0 0 0-.415-.503c-.194-.125-.476-.19-.854-.19-.111 0-.259.024-.439.074-.18.051-.36.143-.53.282-.171.138-.319.337-.439.595-.12.259-.18.6-.18 1.02v4.966H5.46V7.81zm15.693 15.64V.55H21.72V0H24v24h-2.28v-.55z"/></svg>
+      </a>
+      <a class="social" href="https://discord.com/users/1281636987459342479" target="_blank" rel="noopener" aria-label="Discord" title="Discord">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+      </a>
+      <a class="social" href="https://bsky.app/profile/lucas-76.bsky.social" target="_blank" rel="noopener" aria-label="Bluesky (@lucas-76.bsky.social)" title="@lucas-76.bsky.social (Bluesky)">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 10.8c-1.087-2.114-4.046-6.053-6.798-7.995C2.566.944 1.561 1.266.902 1.565.139 1.908 0 3.08 0 3.768c0 .69.378 5.65.624 6.479.815 2.736 3.713 3.66 6.383 3.364.136-.02.275-.039.415-.056-.138.022-.276.04-.415.056-3.912.58-7.387 2.005-2.83 7.078 5.013 5.19 6.87-1.113 7.823-4.308.953 3.195 2.05 9.271 7.733 4.308 4.267-4.308 1.172-6.498-2.74-7.078a8.741 8.741 0 0 1-.415-.056c.14.017.279.036.415.056 2.67.297 5.568-.628 6.383-3.364.246-.828.624-5.79.624-6.478 0-.69-.139-1.861-.902-2.206-.659-.298-1.664-.62-4.3 1.24C16.046 4.748 13.087 8.687 12 10.8Z"/></svg>
+      </a>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <section class="hero-ch wrap" aria-labelledby="page-titre">
+      <span class="mono eyebrow reveal">(05) — Chantier</span>
+      <h1 id="page-titre" class="reveal">Chantier</h1>
+      <p class="lead reveal">Ce sur quoi je bosse cette semaine, en direct depuis mes dépôts GitHub publics. <span>Dépôts récents, commits des 7 derniers jours, et rien d'inventé.</span></p>
+      <p class="state reveal" id="state" data-kind="loading" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span><span id="state-text">Chargement de la vue GitHub…</span>
+      </p>
+    </section>
+
+    <!-- CETTE SEMAINE -->
+    <section class="section wrap" id="semaine" aria-labelledby="semaine-titre">
+      <div class="section-head reveal">
+        <h2 class="mono" id="semaine-titre"><i class="idx">(01)</i> — Cette semaine</h2>
+        <span class="mono">7 derniers jours</span>
+      </div>
+      <p class="notice" id="week-note" role="status" hidden></p>
+      <div id="week" aria-busy="true">
+        <div class="stats" aria-hidden="true">
+          <span class="sk" style="width:120px;height:64px"></span>
+          <span class="sk" style="width:120px;height:64px"></span>
+        </div>
+        <div class="sk sk-line" style="width:100%;height:120px;margin-top:30px"></div>
+        <div class="sk sk-line" style="width:86%"></div>
+        <div class="sk sk-line" style="width:70%"></div>
+      </div>
+    </section>
+
+    <!-- DÉPÔTS RÉCENTS -->
+    <section class="section wrap" id="depots" aria-labelledby="depots-titre">
+      <div class="section-head reveal">
+        <h2 class="mono" id="depots-titre"><i class="idx">(02)</i> — Dépôts récents</h2>
+        <span class="mono" id="repos-count">…</span>
+      </div>
+      <div id="repos" aria-busy="true">
+        <div aria-hidden="true">
+          <span class="sk sk-row"></span>
+          <span class="sk sk-row"></span>
+          <span class="sk sk-row"></span>
+          <span class="sk sk-row"></span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer wrap">
+    <span>© <span id="year">2026</span> LUCAS — VIBECODEUR</span>
+    <a href="https://github.com/lucas76-max" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    <a href="/">Portfolio <span aria-hidden="true">↑</span></a>
+  </footer>
+
+<script>
+(() => {
+  'use strict';
+
+  const USER = 'lucas76-max';
+  const API = 'https://api.github.com';
+  const CACHE_KEY = 'lucas-chantier-v1';
+  const WEEK_DAYS = 7;
+  const RECENT_DAYS = 90;
+  const MAX_REPOS = 8;
+  const MAX_WEEK_REPOS = 8;
+  const MAX_COMMITS = 60; // commits affichés dans la liste (les compteurs portent sur tous)
+  const MAX_STORED = 400;
+  const DAY_MS = 24 * 60 * 60 * 1000;
+
+  const $ = sel => document.querySelector(sel);
+  const stateEl = $('#state');
+  const stateText = $('#state-text');
+  const weekEl = $('#week');
+  const noteEl = $('#week-note');
+  const reposEl = $('#repos');
+  const reposCount = $('#repos-count');
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* ---------- helpers ---------- */
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  };
+  const dayStart = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const keyOf = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
+  const fmtWeekday = new Intl.DateTimeFormat('fr-FR', { weekday: 'short' });
+  const fmtDate = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
+  const fmtDayMonth = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
+  const fmtYear = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+  const fmtTime = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
+
+  function ago(iso) {
+    const s = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+    if (s < 60) return "à l'instant";
+    const m = Math.floor(s / 60);
+    if (m < 60) return 'il y a ' + m + ' min';
+    const h = Math.floor(m / 60);
+    if (h < 24) return 'il y a ' + h + ' h';
+    return 'il y a ' + Math.floor(h / 24) + ' j';
+  }
+  const plural = (n, one, many) => n + ' ' + (n > 1 ? many : one);
+
+  function setState(kind, text) {
+    stateEl.setAttribute('data-kind', kind);
+    stateText.textContent = text;
+  }
+
+  /* ---------- cache local (localStorage) ---------- */
+  function loadCache() {
+    try {
+      const raw = window.localStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      const d = JSON.parse(raw);
+      if (!d || !Array.isArray(d.repos) || !Array.isArray(d.commits) || !d.at) return null;
+      return d;
+    } catch (e) { return null; }
+  }
+  function saveCache(data) {
+    try { window.localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) { /* stockage indisponible */ }
+  }
+
+  /* ---------- API GitHub publique (sans clé) ---------- */
+  async function getJson(path) {
+    const res = await fetch(API + path, { headers: { 'Accept': 'application/vnd.github+json' } });
+    if (res.status === 403 || res.status === 429) {
+      const err = new Error('quota');
+      err.quota = true;
+      throw err;
+    }
+    if (!res.ok) throw new Error('http');
+    return res.json();
+  }
+
+  function normRepos(list) {
+    const now = Date.now();
+    return (Array.isArray(list) ? list : [])
+      .filter(r => r && !r.fork && !r.archived && r.pushed_at)
+      .filter(r => now - new Date(r.pushed_at).getTime() < RECENT_DAYS * DAY_MS)
+      .sort((a, b) => new Date(b.pushed_at) - new Date(a.pushed_at))
+      .slice(0, MAX_REPOS)
+      .map(r => ({
+        name: String(r.name || ''),
+        desc: r.description ? String(r.description) : '',
+        lang: r.language ? String(r.language) : '',
+        stars: Number(r.stargazers_count) || 0,
+        pushed: r.pushed_at,
+        html: r.html_url || ('https://github.com/' + USER + '/' + r.name)
+      }));
+  }
+
+  /* Les événements publics GitHub ne contiennent plus la liste des commits :
+     on repère les dépôts poussés cette semaine, puis on lit leurs commits. */
+  function weekStart() {
+    return dayStart(addDays(new Date(), -(WEEK_DAYS - 1)));
+  }
+
+  function candidateRepos(reposRaw, eventsRaw, start) {
+    const startMs = start.getTime();
+    const map = new Map();
+    (Array.isArray(eventsRaw) ? eventsRaw : []).forEach(e => {
+      if (!e || e.type !== 'PushEvent' || !e.actor || e.actor.login !== USER) return;
+      if (!e.repo || !e.repo.name) return;
+      const t = new Date(e.created_at || 0).getTime();
+      if (!(t >= startMs)) return;
+      const full = String(e.repo.name);
+      if (!map.has(full) || map.get(full) < t) map.set(full, t);
+    });
+    (Array.isArray(reposRaw) ? reposRaw : []).forEach(r => {
+      if (!r || r.fork || !r.pushed_at || !r.name) return;
+      const t = new Date(r.pushed_at).getTime();
+      if (!(t >= startMs)) return;
+      const full = USER + '/' + r.name;
+      if (!map.has(full) || map.get(full) < t) map.set(full, t);
+    });
+    return Array.from(map.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, MAX_WEEK_REPOS)
+      .map(pair => pair[0]);
+  }
+
+  function shortRepo(full) {
+    return full.indexOf(USER + '/') === 0 ? full.slice(USER.length + 1) : full;
+  }
+
+  function normCommits(perRepo, start) {
+    const startMs = start.getTime();
+    const endMs = Date.now() + 60 * 1000;
+    const seen = new Set();
+    const out = [];
+    perRepo.forEach(entry => {
+      const full = entry.full;
+      const list = entry.list;
+      if (!Array.isArray(list)) return;
+      list.forEach(c => {
+        if (!c || !c.sha || !c.commit) return;
+        if (!c.author || c.author.login !== USER) return;
+        const when = new Date((c.commit.author && c.commit.author.date) || (c.commit.committer && c.commit.committer.date) || 0).getTime();
+        if (!(when >= startMs && when <= endMs)) return;
+        const id = String(c.sha);
+        if (seen.has(id)) return;
+        seen.add(id);
+        out.push({
+          sha: id,
+          msg: String(c.commit.message || '').split('\n')[0].trim() || '(sans message)',
+          repo: shortRepo(full),
+          at: new Date(when).toISOString(),
+          url: c.html_url || ('https://github.com/' + full + '/commit/' + id)
+        });
+      });
+    });
+    out.sort((a, b) => new Date(b.at) - new Date(a.at));
+    return out.slice(0, MAX_STORED);
+  }
+
+  async function fetchWeekCommits(fulls, start) {
+    const since = encodeURIComponent(start.toISOString());
+    const results = await Promise.all(fulls.map(async full => {
+      try {
+        const path = '/repos/' + full.split('/').map(encodeURIComponent).join('/') + '/commits?since=' + since + '&per_page=100';
+        const list = await getJson(path);
+        return { full: full, list: list };
+      } catch (err) {
+        if (err && err.quota) throw err;
+        return { full: full, list: [] };
+      }
+    }));
+    return normCommits(results, start);
+  }
+
+  /* ---------- rendu : cette semaine ---------- */
+  function renderWeek(commits) {
+    weekEl.replaceChildren();
+    weekEl.setAttribute('aria-busy', 'false');
+
+    const days = [];
+    const today = dayStart(new Date());
+    for (let i = WEEK_DAYS - 1; i >= 0; i--) days.push(addDays(today, -i));
+    const dayKeys = days.map(keyOf);
+    const todayKey = keyOf(today);
+
+    const perDay = {};
+    const perRepo = {};
+    const perCell = {};
+    dayKeys.forEach(k => { perDay[k] = 0; });
+
+    commits.forEach(c => {
+      const local = new Date(c.at);
+      const k = keyOf(local);
+      if (!(k in perDay)) return; // antérieur à la fenêtre (cache) : ignoré
+      perDay[k] += 1;
+      perRepo[c.repo] = (perRepo[c.repo] || 0) + 1;
+      perCell[c.repo + '|' + k] = (perCell[c.repo + '|' + k] || 0) + 1;
+    });
+
+    const repoRows = Object.keys(perRepo).sort((a, b) => perRepo[b] - perRepo[a] || a.localeCompare(b));
+
+    if (commits.length === 0) {
+      const box = el('div', 'empty');
+      const big = el('span', 'big', '0');
+      big.setAttribute('aria-hidden', 'true');
+      box.append(big, el('h3', '', 'Rien de neuf cette semaine.'), el('p', '', "Aucun commit poussé sur mes dépôts publics ces 7 derniers jours. Le calme avant la prochaine idée."));
+      weekEl.append(box);
+      return;
+    }
+
+    const stats = el('div', 'stats');
+    [[String(commits.length), plural(commits.length, 'commit', 'commits')],
+     [String(repoRows.length), plural(repoRows.length, 'dépôt actif', 'dépôts actifs')],
+     [String(days.filter(k => perDay[keyOf(k)] > 0).length), plural(days.filter(k => perDay[keyOf(k)] > 0).length, 'jour actif', 'jours actifs')]]
+      .forEach(([n, label]) => {
+        const s = el('div', 'stat');
+        s.append(el('b', '', n), el('span', '', label));
+        stats.append(s);
+      });
+    weekEl.append(stats);
+
+    /* grille de chaleur : lignes = dépôts, colonnes = jours */
+    const wrap = el('div', 'heat-wrap');
+    wrap.append(el('span', 'heat-label', 'Commits par dépôt et par jour'));
+    const table = el('table', 'heat');
+    const caption = el('caption', 'sr-only', 'Nombre de commits par dépôt et par jour sur les 7 derniers jours');
+    table.append(caption);
+
+    let maxCell = 1;
+    Object.keys(perCell).forEach(k => { if (perCell[k] > maxCell) maxCell = perCell[k]; });
+
+    const thead = el('thead');
+    const hr = el('tr');
+    const corner = el('th', 'corner', '');
+    corner.scope = 'col';
+    corner.setAttribute('aria-label', 'Dépôt');
+    hr.append(corner);
+    days.forEach(d => {
+      const k = keyOf(d);
+      const th = el('th', k === todayKey ? 'today' : '');
+      th.scope = 'col';
+      th.append(el('span', 'dw', fmtWeekday.format(d).replace('.', '').toUpperCase()), el('span', 'dd', String(d.getDate())));
+      hr.append(th);
+    });
+    thead.append(hr);
+    table.append(thead);
+
+    const tbody = el('tbody');
+    repoRows.forEach(repo => {
+      const tr = el('tr');
+      const shortName = repo.split('/').pop();
+      const th = el('th', '', shortName);
+      th.scope = 'row';
+      th.title = repo;
+      tr.append(th);
+      days.forEach(d => {
+        const k = keyOf(d);
+        const count = perCell[repo + '|' + k] || 0;
+        const td = el('td');
+        if (count > 0) {
+          const a = 0.24 + 0.56 * (count / maxCell);
+          td.style.backgroundColor = 'rgba(242,241,236,' + a.toFixed(2) + ')';
+          td.classList.add(a >= 0.5 ? 'hot' : 'on');
+        }
+        td.textContent = count > 0 ? String(count) : '·';
+        td.title = plural(count, 'commit', 'commits') + ' — ' + repo + ' — ' + fmtDate.format(d);
+        tr.append(td);
+      });
+      tbody.append(tr);
+    });
+    table.append(tbody);
+
+    const tfoot = el('tfoot');
+    const fr = el('tr');
+    const fth = el('th', '', 'Total / jour');
+    fth.scope = 'row';
+    fr.append(fth);
+    days.forEach(d => {
+      const k = keyOf(d);
+      const td = el('td', perDay[k] > 0 ? 'on' : '', String(perDay[k]));
+      td.title = plural(perDay[k], 'commit', 'commits') + ' — ' + fmtDate.format(d);
+      fr.append(td);
+    });
+    tfoot.append(fr);
+    table.append(tfoot);
+    wrap.append(table);
+    weekEl.append(wrap);
+
+    /* liste des commits (les plus récents ; les compteurs portent sur tous) */
+    const shown = commits.slice(0, MAX_COMMITS);
+    const list = el('ul', 'commits');
+    list.setAttribute('aria-label', 'Commits des 7 derniers jours');
+    shown.forEach(c => {
+      const li = el('li');
+      const a = el('a', 'commit');
+      a.href = c.url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      const d = new Date(c.at);
+      const time = el('span', 'c-time', fmtWeekday.format(d) + ' ' + fmtDayMonth.format(d) + ' · ' + fmtTime.format(d));
+      const repo = el('span', 'c-repo', c.repo);
+      const msg = el('span', 'c-msg', c.msg);
+      a.append(time, repo, msg);
+      a.setAttribute('aria-label', c.msg + ' — ' + c.repo + ' — ' + fmtDate.format(d) + ' ' + fmtTime.format(d) + ' (ouvre GitHub dans un nouvel onglet)');
+      li.append(a);
+      list.append(li);
+    });
+    weekEl.append(list);
+    if (commits.length > shown.length) {
+      const more = el('p', 'notice', 'Les ' + shown.length + ' commits les plus récents sont affichés, sur ' + commits.length + ' cette semaine.');
+      weekEl.append(more);
+    }
+  }
+
+  /* ---------- rendu : dépôts récents ---------- */
+  function renderRepos(repos) {
+    reposEl.replaceChildren();
+    reposEl.setAttribute('aria-busy', 'false');
+    reposCount.textContent = plural(repos.length, 'dépôt', 'dépôts');
+
+    if (repos.length === 0) {
+      const box = el('div', 'empty');
+      box.append(el('h3', '', 'Aucun dépôt récent.'), el('p', '', "Rien de poussé sur mes dépôts publics ces 90 derniers jours."));
+      reposEl.append(box);
+      return;
+    }
+
+    const list = el('ul', 'repos');
+    list.setAttribute('aria-label', 'Dépôts GitHub récents');
+    repos.forEach((r, i) => {
+      const li = el('li');
+      const a = el('a', 'repo-row');
+      a.href = r.html;
+      a.target = '_blank';
+      a.rel = 'noopener';
+
+      const num = el('span', 'num', String(i + 1).padStart(2, '0'));
+
+      const main = el('span', 'repo-main');
+      main.append(el('span', 'repo-name', r.name));
+      main.append(el('span', 'repo-desc', r.desc || 'Pas de description.'));
+      const mobileMeta = el('span', 'repo-mobile', (r.lang || '—') + ' · ★ ' + r.stars + ' · maj ' + fmtYear.format(new Date(r.pushed)));
+      main.append(mobileMeta);
+
+      const lang = el('span', 'repo-lang', r.lang || '—');
+      const stars = el('span', 'repo-stars mono');
+      const starGlyph = el('span', '', '★');
+      starGlyph.setAttribute('aria-hidden', 'true');
+      stars.append(starGlyph, ' ' + r.stars, el('span', 'sr-only', ' ' + plural(r.stars, 'étoile', 'étoiles')));
+      const date = el('span', 'repo-date', fmtYear.format(new Date(r.pushed)));
+      const arrow = el('span', 'arrow', '↗');
+      arrow.setAttribute('aria-hidden', 'true');
+
+      a.append(num, main, lang, stars, date, arrow);
+      a.setAttribute('aria-label', r.name + (r.desc ? ' — ' + r.desc : '') + ' — ' + (r.lang || 'langage non précisé') + ', ' + plural(r.stars, 'étoile', 'étoiles') + ', mis à jour le ' + fmtYear.format(new Date(r.pushed)) + ' (ouvre GitHub dans un nouvel onglet)');
+      li.append(a);
+      list.append(li);
+    });
+    reposEl.append(list);
+  }
+
+  /* ---------- rendu global selon l'état ---------- */
+  function render(data, mode) {
+    renderWeek(data.commits || []);
+    renderRepos(data.repos || []);
+
+    if (mode === 'live') {
+      setState('live', 'Vue en direct · API GitHub publique');
+      noteEl.hidden = true;
+    } else if (mode === 'cached') {
+      setState('warn', 'Limite GitHub atteinte · dernière vue gardée');
+      noteEl.textContent = 'Quota GitHub atteint — affichage de la dernière vue gardée (' + ago(data.at) + ').';
+      noteEl.hidden = false;
+    } else {
+      setState('warn', 'GitHub ne répond pas · dernière vue gardée');
+      noteEl.textContent = 'Connexion à GitHub impossible — affichage de la dernière vue gardée (' + ago(data.at) + ').';
+      noteEl.hidden = false;
+    }
+  }
+
+  function renderUnavailable(quota) {
+    weekEl.replaceChildren();
+    reposEl.replaceChildren();
+    weekEl.setAttribute('aria-busy', 'false');
+    reposEl.setAttribute('aria-busy', 'false');
+    reposCount.textContent = '—';
+    noteEl.hidden = true;
+    setState('off', quota ? 'Limite GitHub atteinte · vue indisponible' : 'GitHub injoignable · vue indisponible');
+
+    const boxW = el('div', 'empty');
+    const big = el('span', 'big', '—');
+    big.setAttribute('aria-hidden', 'true');
+    boxW.append(big, el('h3', '', 'Vue indisponible pour le moment.'),
+      el('p', '', quota ? "GitHub limite les requêtes pour le moment. Réessaie dans quelques minutes." : "Impossible de joindre GitHub. Réessaie dans un moment."));
+    weekEl.append(boxW);
+
+    const boxR = el('div', 'empty');
+    const p = el('p', '');
+    p.append('En attendant, tu peux aller voir directement mes dépôts sur ');
+    const link = el('a', '', 'github.com/lucas76-max ↗');
+    link.href = 'https://github.com/lucas76-max';
+    link.target = '_blank';
+    link.rel = 'noopener';
+    p.append(link, '.');
+    boxR.append(el('h3', '', 'Voir sur GitHub'), p);
+    reposEl.append(boxR);
+  }
+
+  /* ---------- chargement ---------- */
+  async function init() {
+    const cache = loadCache();
+    try {
+      const start = weekStart();
+      const [reposRaw, eventsRaw] = await Promise.all([
+        getJson('/users/' + USER + '/repos?per_page=100&sort=pushed&direction=desc'),
+        getJson('/users/' + USER + '/events/public?per_page=100').catch(err => { if (err && err.quota) throw err; return []; })
+      ]);
+      const fulls = candidateRepos(reposRaw, eventsRaw, start);
+      const commits = await fetchWeekCommits(fulls, start);
+      const data = {
+        at: new Date().toISOString(),
+        repos: normRepos(reposRaw),
+        commits: commits
+      };
+      saveCache(data);
+      render(data, 'live');
+    } catch (err) {
+      if (cache) render(cache, err && err.quota ? 'cached' : 'offline');
+      else renderUnavailable(!!(err && err.quota));
+    }
+  }
+
+  /* ---------- année ---------- */
+  const yearEl = $('#year');
+  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+  /* ---------- barre de progression ---------- */
+  const bar = $('.progress');
+  if (bar) {
+    const onScroll = () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, Math.max(0, window.scrollY / h)) : 0) + ')';
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    onScroll();
+  }
+
+  /* ---------- curseur personnalisé ---------- */
+  const cursor = $('.cursor');
+  const ring = $('.cursor-ring');
+  if (cursor && ring && fine && !reduced) {
+    document.body.classList.add('has-cursor');
+    let mx = -200, my = -200, cx = -200, cy = -200, rx = -200, ry = -200;
+    window.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
+    const loop = () => {
+      cx += (mx - cx) * 0.35; cy += (my - cy) * 0.35;
+      rx += (mx - rx) * 0.14; ry += (my - ry) * 0.14;
+      cursor.style.transform = 'translate3d(' + cx + 'px,' + cy + 'px,0) translate(-50%,-50%)';
+      ring.style.transform = 'translate3d(' + rx + 'px,' + ry + 'px,0) translate(-50%,-50%)';
+      window.requestAnimationFrame(loop);
+    };
+    window.requestAnimationFrame(loop);
+    document.addEventListener('mouseover', e => {
+      const hit = e.target && e.target.closest ? e.target.closest('a, button') : null;
+      cursor.classList.toggle('grow', !!hit);
+      ring.classList.toggle('grow', !!hit);
+    });
+  }
+
+  /* ---------- apparitions au scroll ---------- */
+  const revealEls = document.querySelectorAll('.reveal');
+  if (reduced || !('IntersectionObserver' in window)) {
+    revealEls.forEach(n => n.classList.add('in'));
+  } else {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    revealEls.forEach(n => io.observe(n));
+    window.requestAnimationFrame(() => {
+      document.querySelectorAll('.hero-ch .reveal, .top').forEach(n => n.classList.add('in'));
+    });
+  }
+
+  init();
+})();
+</script>
+
+</body>
+</html>

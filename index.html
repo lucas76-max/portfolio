@@ -212,6 +212,8 @@
 
   .scroll{ display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; }
   .scroll .arr{ display:inline-block; animation:bounce 1.8s var(--ease) infinite; }
+  .hero-link{ display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; transition:opacity .3s var(--ease); }
+  .hero-link:hover{ opacity:.65; }
   @keyframes bounce{
     0%,100%{ transform:translateY(0); }
     50%{ transform:translateY(5px); }
@@ -610,6 +612,7 @@
 
       <div class="hero-bottom hero-pad" data-reveal>
         <a href="#work" class="scroll" data-magnetic>DÉFILER <span class="arr">↓</span></a>
+        <a href="chantier.html" class="hero-link" data-magnetic>CHANTIER <span aria-hidden="true">↗</span></a>
       </div>
     </section>
 
