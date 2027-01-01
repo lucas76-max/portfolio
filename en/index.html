@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lucas — vibecoder</title>
+<meta name="description" content="Portfolio of Lucas, French vibecoder: Android apps, websites, APIs, Discord bots and AI projects.">
+<meta name="theme-color" content="#000000">
+<!-- Partage : remplace ../assets/og.jpg par https://ton-domaine/og.jpg une fois le domaine final connu -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lucas">
+<meta property="og:title" content="Lucas — vibecoder">
+<meta property="og:description" content="Portfolio of Lucas, French vibecoder: Android apps, websites, APIs, Discord bots and AI projects.">
+<meta property="og:image" content="../assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Lucas — vibecoder, portfolio">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="../assets/og.jpg">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face{
+    font-family:'Space Grotesk';
+    src:url('../assets/fonts/space-grotesk-latin.woff2') format('woff2');
+    font-weight:300 700; font-style:normal; font-display:swap;
+  }
+  @font-face{
+    font-family:'JetBrains Mono';
+    src:url('../assets/fonts/jetbrains-mono-latin.woff2') format('woff2');
+    font-weight:400 600; font-style:normal; font-display:swap;
+  }
+
+  :root{
+    --bg:#000000;
+    --bg-soft:#050505;
+    --ink:#f2f1ec;
+    --muted:#8a877d;
+    --line:rgba(242,241,236,.14);
+    --accent:#f2f1ec;
+    --accent-glow:rgba(242,241,236,.16);
+    --mono:'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    --sans:'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+    --ease:cubic-bezier(.2,.8,.2,1);
+    --ease-brut:cubic-bezier(.7,0,.3,1);
+    --pad:clamp(16px,4vw,64px);
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+  html{ -webkit-text-size-adjust:100%; scroll-behavior:smooth; }
+
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-weight:400;
+    line-height:1.25;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+
+  body.has-cursor{ cursor:none; }
+  a{ color:inherit; text-decoration:none; }
+  ul{ list-style:none; }
+  button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+  ::selection{ background:var(--accent); color:#000; }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:4px; }
+
+  .mono{ font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; }
+  .wrap{ padding-left:var(--pad); padding-right:var(--pad); }
+  section{ scroll-margin-top:24px; }
+
+  .skip{
+    position:fixed; z-index:10000; top:10px; left:var(--pad);
+    padding:9px 14px; background:var(--accent); color:#000;
+    font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; text-transform:uppercase;
+    transform:translateY(-200%); transition:transform .25s var(--ease);
+  }
+  .skip:focus{ transform:none; }
+
+  /* ============ PROGRESS BAR ============ */
+  .progress{
+    position:fixed; top:0; left:0; right:0; height:2px;
+    background:var(--accent);
+    transform:scaleX(0); transform-origin:left;
+    z-index:1000;
+    box-shadow:0 0 14px var(--accent-glow), 0 0 4px var(--accent);
+    will-change:transform;
+  }
+
+  /* ============ GRAIN ============ */
+  .grain{
+    position:fixed; inset:0; z-index:9999; pointer-events:none;
+    opacity:.05; mix-blend-mode:screen;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation:grain 6s steps(8) infinite;
+  }
+  @keyframes grain{
+    0%,100%{ transform:translate(0,0); }
+    10%{ transform:translate(-4%,-6%); }
+    30%{ transform:translate(3%,-2%); }
+    50%{ transform:translate(-2%,4%); }
+    70%{ transform:translate(4%,3%); }
+    90%{ transform:translate(-3%,-3%); }
+  }
+
+  /* ============ CURSOR ============ */
+  .cursor{
+    position:fixed; top:0; left:0; z-index:10000;
+    width:10px; height:10px; border-radius:50%;
+    background:var(--accent);
+    pointer-events:none;
+    box-shadow:0 0 18px var(--accent-glow), 0 0 6px var(--accent);
+    transition:width .35s var(--ease), height .35s var(--ease);
+    will-change:transform;
+  }
+  .cursor.grow{ width:72px; height:72px; }
+  .cursor-ring{
+    position:fixed; top:0; left:0; z-index:9998;
+    width:44px; height:44px; border-radius:50%;
+    border:1px solid var(--accent);
+    pointer-events:none;
+    opacity:.55;
+    transition:width .4s var(--ease), height .4s var(--ease), opacity .4s;
+    will-change:transform;
+  }
+  .cursor-ring.grow{ width:110px; height:110px; opacity:.25; }
+
+  /* ============ HERO ============ */
+  .hero{
+    min-height:100svh;
+    display:flex; flex-direction:column;
+    padding-top:clamp(28px,7vh,64px); padding-bottom:28px;
+    position:relative; overflow:hidden;
+  }
+  .hero::before{
+    content:''; position:absolute; top:35%; left:50%;
+    width:min(80vw,900px); height:min(80vw,900px);
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle, rgba(242,241,236,.035) 0%, transparent 60%);
+    pointer-events:none; filter:blur(40px);
+    will-change:transform;
+  }
+  .hero-aurora{
+    position:absolute; top:0; left:0;
+    width:420px; height:420px; border-radius:50%;
+    background:radial-gradient(circle, rgba(242,241,236,.08) 0%, rgba(242,241,236,.02) 40%, transparent 70%);
+    pointer-events:none; filter:blur(40px);
+    opacity:0; transition:opacity .5s var(--ease);
+    transform:translate(-50%,-50%);
+    will-change:transform;
+  }
+  .hero:hover .hero-aurora{ opacity:1; }
+
+  .hero-pad{ padding-left:var(--pad); padding-right:var(--pad); position:relative; z-index:2; }
+
+  /* Liens sociaux en ronds, en haut du hero */
+  .hero-social{
+    display:flex; gap:10px;
+    opacity:0; transform:translateY(-10px);
+    transition:opacity .6s var(--ease) .2s, transform .6s var(--ease) .2s;
+  }
+  .hero-social.in{ opacity:1; transform:none; }
+  .social{
+    width:44px; height:44px; border-radius:50%;
+    display:grid; place-items:center;
+    border:1px solid var(--line); color:var(--ink);
+    transition:background .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease);
+  }
+  .social svg{ width:19px; height:19px; fill:currentColor; display:block; }
+  .social:hover{ background:var(--ink); color:#000; border-color:var(--ink); }
+
+
+  /* Nom géant, d'un bord à l'autre, posé en bas de l'écran */
+  .hero-name{
+    margin-top:auto;
+    padding-top:clamp(26px,7vh,80px);
+    position:relative; z-index:2;
+    overflow:hidden;
+    font-size:24vw; /* repli ; ajusté en JS pour toucher les deux bords */
+    line-height:.8; letter-spacing:-.045em;
+    font-weight:600; text-transform:uppercase;
+    white-space:nowrap;
+  }
+  .hero-name__fit{ display:inline-block; white-space:nowrap; }
+  .word{ display:inline-block; white-space:nowrap; }
+  .hero-name .char{
+    display:inline-block;
+    transform:translateY(110%);
+    opacity:0;
+    transition:transform 1s var(--ease-brut), opacity .5s var(--ease);
+    transition-delay:calc(var(--i, 0) * 55ms + 150ms);
+    will-change:transform;
+  }
+  .hero-name.in .char{ transform:translateY(0); opacity:1; }
+  .hero-name.fit-measure .char{ transform:none !important; opacity:1 !important; transition:none !important; }
+  .hero-name.fit-measure{ overflow:visible; }
+
+  .hero-bottom{
+    display:flex; align-items:flex-end; justify-content:space-between;
+    flex-wrap:wrap; gap:22px;
+    margin-top:clamp(16px,2.4vh,28px);
+    padding-top:20px; border-top:1px solid var(--line);
+  }
+  .hero-bottom > *{
+    opacity:0; transform:translateY(14px);
+    transition:opacity .6s var(--ease) .9s, transform .6s var(--ease) .9s;
+  }
+  .hero-bottom.in > *{ opacity:1; transform:none; }
+
+  .scroll{ display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; }
+  .scroll .arr{ display:inline-block; animation:bounce 1.8s var(--ease) infinite; }
+  .hero-link{ display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; transition:opacity .3s var(--ease); }
+  .hero-link:hover{ opacity:.65; }
+  @keyframes bounce{
+    0%,100%{ transform:translateY(0); }
+    50%{ transform:translateY(5px); }
+  }
+
+  /* ============ SECTION HEAD ============ */
+  .section-head{
+    display:flex; justify-content:space-between; gap:16px;
+    padding-bottom:18px; border-bottom:1px solid var(--line);
+  }
+  .section-head .idx{ font-style:normal; color:var(--accent); position:relative; }
+  .section-head .idx::after{
+    content:''; position:absolute; left:0; bottom:-2px;
+    width:100%; height:1px; background:var(--accent);
+    transform:scaleX(0); transform-origin:right;
+    transition:transform .8s var(--ease-brut) .3s;
+  }
+  .section-head.in .idx::after{ transform:scaleX(1); transform-origin:left; }
+
+  /* ============ WORK ============ */
+  .work{ padding-top:clamp(70px,14vh,160px); }
+  .projects{ margin-top:clamp(8px,1.4vw,18px); }
+
+  .row{
+    position:relative;
+    width:100%; margin:0; background:transparent; border:0;
+    color:inherit; font:inherit; text-align:left; cursor:pointer;
+    -webkit-appearance:none; appearance:none;
+    display:grid;
+    grid-template-columns:3.2rem minmax(0,1fr) 13rem 6.6rem 2rem;
+    align-items:center; gap:16px;
+    padding:clamp(16px,2.3vw,28px) 0;
+    border-top:1px solid var(--line);
+    transition:background .45s var(--ease), color .45s var(--ease),
+               border-color .45s var(--ease), padding .45s var(--ease);
+  }
+  .projects li:last-child .row{ border-bottom:1px solid var(--line); }
+
+  .row::before{
+    content:''; position:absolute; left:0; top:0; bottom:0; width:3px;
+    background:var(--accent);
+    box-shadow:0 0 14px var(--accent-glow);
+    transform:scaleY(0); transform-origin:bottom;
+    transition:transform .5s var(--ease);
+  }
+  .row:hover,
+  .row:focus-visible,
+  .project.open .row{
+    background:var(--ink); color:#000;
+    border-color:var(--ink);
+    padding-left:clamp(12px,1.6vw,22px);
+    padding-right:clamp(12px,1.6vw,22px);
+  }
+  .row:hover::before,
+  .row:focus-visible::before,
+  .project.open .row::before{ transform:scaleY(1); transform-origin:top; background:#000; box-shadow:none; }
+
+  .num{ font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; color:var(--muted); transition:color .45s var(--ease); align-self:start; }
+  .row:hover .num,
+  .row:focus-visible .num,
+  .project.open .row .num{ color:#000; opacity:.55; }
+
+  .main{ min-width:0; display:block; }
+
+  .title{
+    display:block;
+    font-size:clamp(1.3rem,3.1vw,2.85rem);
+    font-weight:500; letter-spacing:-.035em;
+    text-transform:uppercase; line-height:1.02;
+    overflow-wrap:break-word;
+    transition:transform .55s var(--ease);
+  }
+  .row:hover .title,
+  .row:focus-visible .title,
+  .project.open .row .title{ transform:translateX(8px); }
+
+  /* mobile : description sous le titre */
+  .m-desc{
+    display:block;
+    margin-top:8px;
+    font-size:.92rem; line-height:1.4; letter-spacing:-.01em;
+    color:var(--muted);
+    transition:color .45s var(--ease);
+  }
+  .m-meta{
+    display:block;
+    margin-top:8px;
+    font-family:var(--mono); font-size:.6rem; letter-spacing:.07em; text-transform:uppercase;
+    color:var(--muted); line-height:1.6;
+    transition:color .45s var(--ease);
+  }
+  .m-meta b{ font-weight:500; color:var(--accent); transition:color .45s var(--ease); }
+  .row:hover .m-desc,
+  .project.open .row .m-desc{ color:rgba(0,0,0,.72); }
+  .row:hover .m-meta,
+  .row:hover .m-meta b,
+  .project.open .row .m-meta,
+  .project.open .row .m-meta b{ color:rgba(0,0,0,.62); }
+
+  .cat,.status{
+    font-family:var(--mono); font-size:.7rem; letter-spacing:.06em;
+    color:var(--muted); transition:color .45s var(--ease);
+  }
+  .cat{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .status{ white-space:nowrap; }
+  .status::before{
+    content:''; display:inline-block; width:6px; height:6px; border-radius:50%;
+    margin-right:7px; vertical-align:1px;
+    background:currentColor; opacity:.55;
+  }
+  .row:hover .cat,
+  .row:hover .status,
+  .project.open .row .cat,
+  .project.open .row .status{ color:rgba(0,0,0,.6); }
+
+  .arrow{
+    font-size:1.4rem; line-height:1; justify-self:end;
+    transition:transform .5s var(--ease), color .45s var(--ease);
+  }
+  .row:hover .arrow,
+  .row:focus-visible .arrow{ transform:translate(6px,-6px) rotate(8deg); color:#000; }
+  .project.open .row .arrow{ transform:rotate(45deg); color:#000; }
+
+  /* Aperçu flottant au survol (souris fine) */
+  .peek{
+    position:fixed; top:0; left:0; z-index:600;
+    width:min(320px, calc(100vw - 32px));
+    padding:18px 20px 20px;
+    background:#0b0b0b;
+    border:1px solid var(--line);
+    border-radius:12px;
+    box-shadow:0 24px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(242,241,236,.12) inset;
+    pointer-events:none;
+    opacity:0; visibility:hidden;
+    transition:opacity .28s var(--ease), visibility .28s;
+    will-change:transform;
+  }
+  .peek.on{ opacity:1; visibility:visible; }
+  .peek__head{
+    display:flex; justify-content:space-between; align-items:center; gap:12px;
+    padding-bottom:12px; border-bottom:1px solid var(--line);
+  }
+  .peek__head .mono{ color:var(--muted); }
+  .peek__status{ color:var(--accent) !important; }
+  .peek__desc{
+    margin-top:14px;
+    font-size:1.02rem; line-height:1.35; letter-spacing:-.015em;
+    color:var(--ink);
+  }
+  .peek__tags{ display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; }
+  .peek__tags .mono{
+    font-size:.6rem; padding:4px 8px;
+    border:1px solid rgba(242,241,236,.3); border-radius:999px;
+    color:var(--ink);
+  }
+
+  /* ============ FICHE PROJET DÉPLIANTE (au clic) ============ */
+  .panel{
+    display:grid; grid-template-rows:0fr;
+    transition:grid-template-rows .55s var(--ease-brut);
+  }
+  .panel__clip{
+    overflow:hidden; min-height:0;
+    visibility:hidden;
+    transition:visibility 0s linear .55s;
+  }
+  .project.open .panel{ grid-template-rows:1fr; }
+  .project.open .panel__clip{ visibility:visible; transition-delay:0s; }
+  .panel__body{
+    display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+    gap:clamp(20px,3.5vw,48px);
+    padding:clamp(16px,2.4vw,28px) 0 clamp(22px,3.2vw,38px);
+    align-items:start;
+  }
+  .panel__body--noimg{ grid-template-columns:1fr; max-width:64ch; }
+  .panel__media{ border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#0b0b0b; }
+  .panel__media img{ display:block; width:100%; height:auto; }
+  .panel__info{ display:flex; flex-direction:column; gap:14px; }
+  .panel__desc{ font-size:clamp(1rem,1.35vw,1.18rem); line-height:1.48; color:#c9c7c0; }
+  .panel__tags{ display:flex; flex-wrap:wrap; gap:6px; }
+  .panel__tags .mono{ font-size:.62rem; padding:4px 9px; border:1px solid rgba(242,241,236,.3); border-radius:999px; }
+  .panel__link{
+    display:inline-flex; align-items:center; gap:10px;
+    padding:12px 20px; border-radius:2px;
+    background:var(--ink); color:#000;
+    font-family:var(--mono); font-size:.7rem; letter-spacing:.07em; text-transform:uppercase;
+    transition:opacity .25s var(--ease);
+  }
+  .panel__link:hover{ opacity:.8; }
+  .panel__actions{ display:flex; flex-wrap:wrap; gap:10px; }
+  .panel__link--ghost{ background:transparent; color:var(--ink); border:1px solid rgba(242,241,236,.35); }
+  .panel__link--ghost:hover{ opacity:1; background:var(--ink); color:#000; border-color:var(--ink); }
+
+  /* ============ DEBLOCK STUDIOS ============ */
+  .deblock{ padding-top:clamp(70px,14vh,160px); }
+  .deblock-lead{
+    max-width:52ch;
+    padding:clamp(26px,4.5vh,48px) 0 clamp(14px,2vw,24px);
+    font-size:clamp(1rem,1.4vw,1.2rem); line-height:1.45; letter-spacing:-.015em;
+    color:var(--muted);
+  }
+
+  /* ============ ABOUT ============ */
+  .about{ padding-top:clamp(70px,14vh,160px); }
+  .about-grid{
+    display:grid; grid-template-columns:1fr;
+    padding:clamp(44px,8vh,100px) 0;
+  }
+
+  .services li{
+    display:flex; align-items:baseline; gap:16px;
+    padding:clamp(11px,1.5vw,18px) 0;
+    border-top:1px solid var(--line);
+    font-size:clamp(1rem,1.5vw,1.28rem);
+    letter-spacing:-.01em;
+    transition:color .35s var(--ease), padding-left .35s var(--ease);
+  }
+  .services li:hover{ color:var(--accent); padding-left:8px; }
+  .services li:last-child{ border-bottom:1px solid var(--line); }
+  .services .n{ font-family:var(--mono); font-size:.7rem; letter-spacing:.06em; color:var(--muted); flex-shrink:0; }
+
+  /* ============ CONTACT ============ */
+  .contact{
+    padding-top:clamp(70px,14vh,160px);
+    padding-bottom:clamp(60px,12vh,130px);
+    position:relative;
+  }
+  .contact::before{
+    content:''; position:absolute; bottom:0; left:50%;
+    width:min(90vw,1000px); height:min(70vw,600px);
+    transform:translate(-50%,10%);
+    background:radial-gradient(circle, rgba(242,241,236,.05) 0%, transparent 65%);
+    pointer-events:none; filter:blur(50px);
+  }
+  .contact-title{
+    font-size:clamp(2.3rem,8.6vw,8.2rem);
+    line-height:.9; letter-spacing:-.045em;
+    font-weight:600;
+    margin:clamp(26px,5vh,64px) 0 clamp(20px,3vh,36px);
+    position:relative; max-width:14ch;
+  }
+  .contact-title .accent{ color:var(--accent); }
+  .contact-title .char{
+    display:inline-block;
+    opacity:0; transform:translateY(80%);
+    transition:opacity .5s var(--ease), transform .8s var(--ease-brut);
+    transition-delay:calc(var(--i, 0) * 30ms);
+  }
+  .contact-title.in .char{ opacity:1; transform:none; }
+  .contact-lead{
+    position:relative;
+    max-width:42ch;
+    font-size:clamp(1rem,1.4vw,1.22rem); line-height:1.45; letter-spacing:-.01em;
+    color:var(--muted);
+  }
+
+  .channels{ margin-top:clamp(28px,5vh,56px); position:relative; }
+  .channel{
+    display:grid; grid-template-columns:8rem minmax(0,1fr);
+    align-items:center; gap:10px 20px;
+    padding:clamp(16px,2.4vw,28px) 0;
+    border-top:1px solid var(--line);
+  }
+  .channel:last-child{ border-bottom:1px solid var(--line); }
+  .channel > .mono{ color:var(--muted); }
+  .channel-link{
+    display:inline-flex; align-items:center; gap:.3em; justify-self:start;
+    font-size:clamp(1.25rem,3.4vw,3rem);
+    letter-spacing:-.03em; font-weight:500; line-height:1.1;
+    overflow-wrap:anywhere;
+    transition:color .35s var(--ease);
+  }
+  .channel-link .arr{ color:var(--accent); display:inline-block; transition:transform .5s var(--ease); }
+  .channel-link:hover{ color:var(--accent); }
+  .channel-link:hover .arr{ transform:translate(6px,-6px) rotate(8deg); }
+  .channel-discord{ display:flex; align-items:center; flex-wrap:wrap; gap:12px 18px; }
+  .handle{
+    font-size:clamp(1.25rem,3.4vw,3rem);
+    letter-spacing:-.03em; font-weight:500; line-height:1.1;
+    color:var(--ink);
+  }
+  .copy{
+    font-family:var(--mono); font-size:.68rem; letter-spacing:.07em; text-transform:uppercase;
+    padding:9px 15px;
+    border:1px solid var(--line);
+    border-radius:2px;
+    color:var(--ink);
+    transition:background .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease);
+  }
+  .copy:hover{ background:var(--accent); border-color:var(--accent); color:#000; }
+  .copy.copied{ background:var(--accent); border-color:var(--accent); color:#000; }
+
+  /* ============ FOOTER ============ */
+  .footer{
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:14px;
+    padding-top:22px; padding-bottom:22px;
+    border-top:1px solid var(--line);
+  }
+  .footer span, .footer a{ font-family:var(--mono); font-size:.68rem; letter-spacing:.06em; color:var(--muted); text-transform:uppercase; }
+  .footer a{ transition:color .35s; }
+  .footer a:hover{ color:var(--accent); }
+
+  /* ============ REVEAL ============ */
+  .reveal{
+    opacity:0; transform:translateY(28px);
+    transition:opacity .9s var(--ease), transform .9s var(--ease);
+  }
+  .reveal.in{ opacity:1; transform:none; }
+
+  .projects li:nth-child(1){ transition-delay:0s; }
+  .projects li:nth-child(2){ transition-delay:.05s; }
+  .projects li:nth-child(3){ transition-delay:.1s; }
+  .projects li:nth-child(4){ transition-delay:.15s; }
+  .projects li:nth-child(5){ transition-delay:.2s; }
+  .projects li:nth-child(6){ transition-delay:.25s; }
+
+  .services li{ opacity:0; transform:translateX(-18px); }
+  .services.in li{ opacity:1; transform:none; transition:opacity .6s var(--ease), transform .6s var(--ease), color .35s var(--ease), padding-left .35s var(--ease); }
+  .services.in li:nth-child(1){ transition-delay:0s; }
+  .services.in li:nth-child(2){ transition-delay:.06s; }
+  .services.in li:nth-child(3){ transition-delay:.12s; }
+  .services.in li:nth-child(4){ transition-delay:.18s; }
+  .services.in li:nth-child(5){ transition-delay:.24s; }
+  .services.in li:nth-child(6){ transition-delay:.3s; }
+
+  /* ============ RESPONSIVE ============ */
+  @media (min-width:721px){
+    .m-desc,.m-meta{ display:none; }
+  }
+  @media (max-width:900px){
+    .about-grid{ grid-template-columns:1fr; }
+  }
+  @media (max-width:720px){
+    .row{ grid-template-columns:2rem minmax(0,1fr); gap:12px; align-items:start; }
+    .cat,.status,.arrow{ display:none; }
+    .title{ font-size:clamp(1.25rem,5.6vw,2rem); }
+    .hero-bottom{ gap:14px; }
+    .cursor-ring{ display:none; }
+    .peek{ display:none; }
+    .panel__body{ grid-template-columns:1fr; }
+    .channel{ grid-template-columns:1fr; gap:6px; }
+    .channel > .mono{ font-size:.64rem; }
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+      animation-duration:.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.001ms !important;
+      transition-delay:0ms !important;
+    }
+    html{ scroll-behavior:auto; }
+    .reveal,.hero-bottom > *,.hero-social{ opacity:1 !important; transform:none !important; }
+    .hero-name .char,.contact-title .char{ opacity:1 !important; transform:none !important; }
+    .hero-name .char{ transition:none !important; }
+    .services li{ opacity:1 !important; transform:none !important; }
+    .cursor,.cursor-ring,.peek{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+  <a class="skip" href="#work">Skip to content</a>
+
+  <div class="progress" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"></div>
+
+  <!-- HEADER retiré : pas de barre en haut -->
+
+  <main>
+
+    <!-- HERO : nom géant calé d'un bord à l'autre -->
+    <section class="hero" id="top">
+      <div class="hero-aurora" aria-hidden="true"></div>
+
+      <nav class="hero-social hero-pad" aria-label="Links">
+        <a class="social" href="https://github.com/lucas76-max" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+        </a>
+        <a class="social" href="https://matrix.to/#/@lucas76:matrix.org" target="_blank" rel="noopener" aria-label="Matrix" title="Matrix">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M.632.55v22.9H2.28V24H0V0h2.28v.55zm7.043 7.26v1.157h.033c.309-.443.683-.784 1.117-1.024.433-.245.936-.365 1.5-.365.54 0 1.033.107 1.481.314.448.208.785.582 1.02 1.108.254-.374.6-.706 1.034-.992.434-.287.95-.43 1.546-.43.453 0 .872.056 1.26.167.388.11.716.286.993.53.276.245.489.559.646.951.152.392.23.863.23 1.417v5.728h-2.349V11.52c0-.286-.01-.559-.032-.812a1.755 1.755 0 0 0-.18-.66 1.106 1.106 0 0 0-.438-.448c-.194-.11-.457-.166-.785-.166-.332 0-.6.064-.803.189a1.38 1.38 0 0 0-.48.499 1.946 1.946 0 0 0-.231.696 5.56 5.56 0 0 0-.06.785v4.768h-2.35v-4.8c0-.254-.004-.503-.018-.752a2.074 2.074 0 0 0-.143-.688 1.052 1.052 0 0 0-.415-.503c-.194-.125-.476-.19-.854-.19-.111 0-.259.024-.439.074-.18.051-.36.143-.53.282-.171.138-.319.337-.439.595-.12.259-.18.6-.18 1.02v4.966H5.46V7.81zm15.693 15.64V.55H21.72V0H24v24h-2.28v-.55z"/></svg>
+        </a>
+        <a class="social" href="https://discord.com/users/1281636987459342479" target="_blank" rel="noopener" aria-label="Discord" title="Discord">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+        </a>
+        <a class="social" href="https://bsky.app/profile/lucas-76.bsky.social" target="_blank" rel="noopener" aria-label="Bluesky (@lucas-76.bsky.social)" title="@lucas-76.bsky.social (Bluesky)">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 10.8c-1.087-2.114-4.046-6.053-6.798-7.995C2.566.944 1.561 1.266.902 1.565.139 1.908 0 3.08 0 3.768c0 .69.378 5.65.624 6.479.815 2.736 3.713 3.66 6.383 3.364.136-.02.275-.039.415-.056-.138.022-.276.04-.415.056-3.912.58-7.387 2.005-2.83 7.078 5.013 5.19 6.87-1.113 7.823-4.308.953 3.195 2.05 9.271 7.733 4.308 4.267-4.308 1.172-6.498-2.74-7.078a8.741 8.741 0 0 1-.415-.056c.14.017.279.036.415.056 2.67.297 5.568-.628 6.383-3.364.246-.828.624-5.79.624-6.478 0-.69-.139-1.861-.902-2.206-.659-.298-1.664-.62-4.3 1.24C16.046 4.748 13.087 8.687 12 10.8Z"/></svg>
+        </a>
+      </nav>
+
+      <h1 class="hero-name" aria-label="Lucas">
+        <span class="hero-name__fit" data-split>Lucas</span>
+      </h1>
+
+      <div class="hero-bottom hero-pad" data-reveal>
+        <a href="#work" class="scroll" data-magnetic>SCROLL <span class="arr">↓</span></a>
+        <a href="chantier.html" class="hero-link" data-magnetic>WORKLOG <span aria-hidden="true">↗</span></a>
+        <a href="../index.html" class="hero-link" hreflang="fr" lang="fr" data-magnetic>FR</a>
+      </div>
+    </section>
+
+    <!-- WORK -->
+    <section class="work wrap" id="work">
+      <div class="section-head reveal">
+        <span class="mono"><i class="idx">(01)</i> — PROJECTS</span>
+        <span class="mono">5 PROJECTS</span>
+      </div>
+
+      <ul class="projects">
+
+        <li class="project reveal" data-num="01" data-title="NexRouter" data-status="Live" data-desc="Free AI API platform: models and tools you can use without a key." data-tags="AI,API,Web" data-link="https://nexrouter.ecloudserv.fr/nexrouter/" data-img="../assets/shots/nexrouter.jpg">
+          <button type="button" class="row" aria-label="Open details: NexRouter">
+            <span class="num">01</span>
+            <span class="main">
+              <span class="title" data-scramble>NexRouter</span>
+              <span class="m-desc">Free AI API platform: models and tools you can use without a key.</span>
+              <span class="m-meta">AI · API · WEB — <b>Live</b></span>
+            </span>
+            <span class="cat">AI · API · WEB</span>
+            <span class="status">Live</span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </button>
+        </li>
+
+        <li class="project reveal" data-num="02" data-title="S3ARCH" data-status="Open source" data-desc="Android app to manage your torrents on your Freebox." data-tags="Kotlin,Android,Freebox" data-repo="https://github.com/lucas76-max/S3ARCH">
+          <button type="button" class="row" aria-label="Open details: S3ARCH">
+            <span class="num">02</span>
+            <span class="main">
+              <span class="title" data-scramble>S3ARCH</span>
+              <span class="m-desc">Android app to manage your torrents on your Freebox.</span>
+              <span class="m-meta">KOTLIN · ANDROID · FREEBOX — <b>Open source</b></span>
+            </span>
+            <span class="cat">KOTLIN · ANDROID · FREEBOX</span>
+            <span class="status">Open source</span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </button>
+        </li>
+
+        <li class="project reveal" data-num="03" data-title="LuaCraft" data-status="Open source" data-desc="An Android client for the game Luanti with a redesigned menu and MultiCraft/Garud Client controls." data-tags="C++,Android,Luanti" data-repo="https://github.com/lucas76-max/LuaCraft">
+          <button type="button" class="row" aria-label="Open details: LuaCraft">
+            <span class="num">03</span>
+            <span class="main">
+              <span class="title" data-scramble>LuaCraft</span>
+              <span class="m-desc">An Android client for the game Luanti with a redesigned menu and MultiCraft/Garud Client controls.</span>
+              <span class="m-meta">C++ · ANDROID · LUANTI — <b>Open source</b></span>
+            </span>
+            <span class="cat">C++ · ANDROID · LUANTI</span>
+            <span class="status">Open source</span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </button>
+        </li>
+
+        <li class="project reveal" data-num="04" data-title="Dell Fan" data-status="Project" data-desc="Fan and turbo control on a Dell laptop running Debian." data-tags="Debian,Linux">
+          <button type="button" class="row" aria-label="Open details: Dell Fan">
+            <span class="num">04</span>
+            <span class="main">
+              <span class="title" data-scramble>Dell Fan</span>
+              <span class="m-desc">Fan and turbo control on a Dell laptop running Debian.</span>
+              <span class="m-meta">DEBIAN · LINUX — <b>Project</b></span>
+            </span>
+            <span class="cat">DEBIAN · LINUX</span>
+            <span class="status">Project</span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </button>
+        </li>
+
+        <li class="project reveal" data-num="05" data-title="OpenHarness" data-status="Contributor" data-desc="An open-source cross-platform agentic AI app that I contribute to." data-tags="AI,Open source" data-link="https://github.com/Nathmatt22/OpenHarness">
+          <button type="button" class="row" aria-label="Open details: OpenHarness">
+            <span class="num">05</span>
+            <span class="main">
+              <span class="title" data-scramble>OpenHarness</span>
+              <span class="m-desc">An open-source cross-platform agentic AI app that I contribute to.</span>
+              <span class="m-meta">AI · OPEN SOURCE — <b>Contributor</b></span>
+            </span>
+            <span class="cat">AI · OPEN SOURCE</span>
+            <span class="status">Contributor</span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </button>
+        </li>
+      </ul>
+    </section>
+
+    <!-- DEBLOCK STUDIOS -->
+    <section class="deblock wrap" id="deblock">
+      <div class="section-head reveal">
+        <span class="mono"><i class="idx">(02)</i> — DEBLOCK STUDIOS</span>
+        <span class="mono">COLLECTIVE</span>
+      </div>
+
+      <p class="deblock-lead reveal">Deblock Studios is an independent collective that builds websites, servers and tools for MultiCraft and Luanti. The projects below are run by the Deblock Studios organisation.</p>
+
+      <ul class="projects">
+
+        <li class="project reveal" data-num="01" data-title="DeblockWeb" data-status="Live" data-desc="Anonymous browser powered by Cloudflare Workers, with nothing to install." data-tags="Web,Cloudflare Workers" data-link="https://web.deblock-studios.workers.dev" data-repo="https://github.com/Deblock-Studios/DeblockWeb" data-img="../assets/shots/deblockweb.jpg">
+          <button type="button" class="row" aria-label="Open details: DeblockWeb">
+            <span class="num">01</span>
+            <span class="main">
+              <span class="title" data-scramble>DeblockWeb</span>
+              <span class="m-desc">Anonymous browser powered by Cloudflare Workers, with nothing to install.</span>
+              <span class="m-meta">WEB · CLOUDFLARE WORKERS — <b>Live</b></span>
+            </span>
+            <span class="cat">WEB · CLOUDFLARE WORKERS</span>
+            <span class="status">Live</span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </button>
+        </li>
+
+        <li class="project reveal" data-num="02" data-title="Site Deblock Studios" data-status="Live" data-desc="Main website of the collective: presenting its projects, servers and tools." data-tags="Web,Site" data-link="https://deblock-studios.vercel.app" data-repo="https://github.com/Deblock-Studios/website" data-img="../assets/shots/deblock-site.jpg">
+          <button type="button" class="row" aria-label="Open details: Site Deblock Studios">
+            <span class="num">02</span>
+            <span class="main">
+              <span class="title" data-scramble>Site Deblock Studios</span>
+              <span class="m-desc">Main website of the collective: presenting its projects, servers and tools.</span>
+              <span class="m-meta">WEB · SITE — <b>Live</b></span>
+            </span>
+            <span class="cat">WEB · SITE</span>
+            <span class="status">Live</span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </button>
+        </li>
+
+        <li class="project reveal" data-num="03" data-title="MultiCraft Info" data-status="Live" data-desc="News and information site about MultiCraft game servers, with a full account system via Supabase. The backend and API run on a Python server and a MySQL database, with AI translation. The backend and API are not open source." data-tags="API,Web,Supabase,Python" data-link="https://multicraft-info.netlify.app" data-repo="https://github.com/Deblock-Studios/MultiCraft-info" data-img="../assets/shots/multicraft-info.jpg">
+          <button type="button" class="row" aria-label="Open details: MultiCraft Info">
+            <span class="num">03</span>
+            <span class="main">
+              <span class="title" data-scramble>MultiCraft Info</span>
+              <span class="m-desc">News site about MultiCraft with a full account system via Supabase. Backend and API on a Python server and a MySQL database, with AI translation. Backend and API not open source.</span>
+              <span class="m-meta">API · WEB · SUPABASE · PYTHON — <b>Live</b></span>
+            </span>
+            <span class="cat">API · WEB · SUPABASE</span>
+            <span class="status">Live</span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </button>
+        </li>
+
+        <li class="project reveal" data-num="04" data-title="MultiDB" data-status="Live" data-desc="Community store for MultiCraft mods and textures." data-tags="MultiCraft,Mods,Web" data-link="https://multidb.vercel.app" data-repo="https://github.com/Deblock-Studios/MultiDB" data-img="../assets/shots/multidb.jpg">
+          <button type="button" class="row" aria-label="Open details: MultiDB">
+            <span class="num">04</span>
+            <span class="main">
+              <span class="title" data-scramble>MultiDB</span>
+              <span class="m-desc">Community store for MultiCraft mods and textures.</span>
+              <span class="m-meta">MULTICRAFT · MODS · WEB — <b>Live</b></span>
+            </span>
+            <span class="cat">MULTICRAFT · MODS · WEB</span>
+            <span class="status">Live</span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </button>
+        </li>
+
+        <li class="project reveal" data-num="05" data-title="Deblock Casino" data-status="Live" data-desc="Virtual casino simulator: blackjack, roulette, slot machines and poker, no real money." data-tags="Game,Web" data-link="https://deblock-casino.vercel.app" data-repo="https://github.com/Deblock-Studios/Deblock-casino" data-img="../assets/shots/deblock-casino.jpg">
+          <button type="button" class="row" aria-label="Open details: Deblock Casino">
+            <span class="num">05</span>
+            <span class="main">
+              <span class="title" data-scramble>Deblock Casino</span>
+              <span class="m-desc">Virtual casino simulator: blackjack, roulette, slot machines and poker, no real money.</span>
+              <span class="m-meta">GAME · WEB — <b>Live</b></span>
+            </span>
+            <span class="cat">GAME · WEB</span>
+            <span class="status">Live</span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </button>
+        </li>
+
+        <li class="project reveal" data-num="06" data-title="DeblockStatus" data-status="Live" data-desc="Real-time status of Deblock Studios websites, tools and infrastructure." data-tags="Web,Status" data-link="https://deblockstatus.vercel.app" data-repo="https://github.com/Deblock-Studios/DeblockStatus" data-img="../assets/shots/deblockstatus.jpg">
+          <button type="button" class="row" aria-label="Open details: DeblockStatus">
+            <span class="num">06</span>
+            <span class="main">
+              <span class="title" data-scramble>DeblockStatus</span>
+              <span class="m-desc">Real-time status of Deblock Studios websites, tools and infrastructure.</span>
+              <span class="m-meta">WEB · STATUS — <b>Live</b></span>
+            </span>
+            <span class="cat">WEB · STATUS</span>
+            <span class="status">Live</span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </button>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="about wrap" id="about">
+      <div class="section-head reveal">
+        <span class="mono"><i class="idx">(03)</i> — ABOUT</span>
+        <span class="mono">ANDROID · WEB · AI</span>
+      </div>
+
+      <div class="about-grid">
+        <ul class="services reveal">
+          <li><span class="n">01</span><span>Android apps</span></li>
+          <li><span class="n">02</span><span>Websites &amp; APIs</span></li>
+          <li><span class="n">03</span><span>Discord bots</span></li>
+          <li><span class="n">04</span><span>AI models &amp; APIs</span></li>
+          <li><span class="n">05</span><span>Linux system tools</span></li>
+          <li><span class="n">06</span><span>Luanti games &amp; mods</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="contact wrap" id="contact">
+      <div class="section-head reveal">
+        <span class="mono"><i class="idx">(04)</i> — CONTACT</span>
+        <span class="mono">GITHUB · DISCORD</span>
+      </div>
+
+      <h2 class="contact-title" data-split>Shall we make something <span class="accent">together</span>&nbsp;?</h2>
+      <p class="contact-lead reveal">To talk code, projects or ideas. Add me on Discord.</p>
+
+      <div class="channels">
+        <div class="channel reveal">
+          <span class="mono">GITHUB</span>
+          <a class="channel-link" href="https://github.com/lucas76-max" target="_blank" rel="noopener noreferrer" data-magnetic>github.com/lucas76-max <span class="arr" aria-hidden="true">↗</span></a>
+        </div>
+        <div class="channel reveal">
+          <span class="mono">DISCORD</span>
+          <div class="channel-discord">
+            <span class="handle">.lucas76.</span>
+            <button type="button" class="copy" id="copy-discord" data-copy=".lucas76." aria-label="Copy Discord username">Copy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer wrap">
+    <span>© <span id="year">2026</span> LUCAS — VIBECODER</span>
+    <span>DESIGNED &amp; CODED IN FRANCE</span>
+    <a href="#top">BACK TO TOP ↑</a>
+  </footer>
+
+  <!-- Aperçu flottant des projets (survol souris) -->
+  <div class="peek" id="peek" aria-hidden="true">
+    <div class="peek__head">
+      <span class="mono" id="peek-num">01</span>
+      <span class="mono peek__status" id="peek-status">Live</span>
+    </div>
+    <p class="peek__desc" id="peek-desc"></p>
+    <ul class="peek__tags" id="peek-tags"></ul>
+  </div>
+
+<script>
+(() => {
+    'use strict';
+    const fine = window.matchMedia('(pointer:fine)').matches;
+    const reduced = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+    /* ============================================================
+       1. SPLIT TEXT — découpe les titres en <span class="char">
+    ============================================================ */
+    function splitElement(el){
+      const label = el.textContent;
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+      const textNodes = [];
+      let n;
+      while ((n = walker.nextNode())) textNodes.push(n);
+
+      let globalIndex = 0;
+      textNodes.forEach(node => {
+        const text = node.textContent;
+        if (!text.trim()) return;
+        const frag = document.createDocumentFragment();
+        // Un groupe .word par mot : la coupure de ligne ne se fait qu'entre les mots.
+        text.split(' ').forEach((word, wi, arr) => {
+          if (wi > 0) frag.appendChild(document.createTextNode(' '));
+          if (!word) return;
+          const wordSpan = document.createElement('span');
+          wordSpan.className = 'word';
+          [...word].forEach(ch => {
+            const span = document.createElement('span');
+            span.className = 'char';
+            span.textContent = ch;
+            span.style.setProperty('--i', globalIndex++);
+            wordSpan.appendChild(span);
+          });
+          frag.appendChild(wordSpan);
+        });
+        node.parentNode.replaceChild(frag, node);
+      });
+      if (el.closest('.hero-name')) {
+        el.setAttribute('aria-hidden', 'true');
+        el.closest('.hero-name').setAttribute('aria-label', label);
+      } else {
+        el.setAttribute('aria-label', label);
+      }
+    }
+
+    document.querySelectorAll('[data-split]').forEach(splitElement);
+
+    /* ============================================================
+       2. NOM GÉANT DU HERO — calé pour toucher les deux bords
+    ============================================================ */
+    const nameEl = document.querySelector('.hero-name');
+    const fitEl = document.querySelector('.hero-name__fit');
+    let fitRaf = 0;
+    const fitName = () => {
+      if (!nameEl || !fitEl) return;
+      const avail = document.documentElement.clientWidth;
+      nameEl.classList.add('fit-measure');
+      nameEl.style.fontSize = '100px';
+      const w = fitEl.getBoundingClientRect().width;
+      nameEl.classList.remove('fit-measure');
+      if (w > 0) nameEl.style.fontSize = (100 * avail / w).toFixed(2) + 'px';
+    };
+    fitName();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitName);
+    window.addEventListener('load', fitName);
+    window.addEventListener('resize', () => {
+      cancelAnimationFrame(fitRaf);
+      fitRaf = requestAnimationFrame(fitName);
+    });
+
+    /* ============================================================
+       3. CURSEUR PERSONNALISÉ + RING LAG
+    ============================================================ */
+    const cursor = document.querySelector('.cursor');
+    const ring = document.querySelector('.cursor-ring');
+
+    if (fine && !reduced){
+      document.body.classList.add('has-cursor');
+      let mx = -200, my = -200, cx = -200, cy = -200, rx = -200, ry = -200;
+
+      window.addEventListener('mousemove', e => {
+        mx = e.clientX; my = e.clientY;
+      }, { passive:true });
+
+      const loop = () => {
+        cx += (mx - cx) * 0.22;
+        cy += (my - cy) * 0.22;
+        rx += (mx - rx) * 0.08;
+        ry += (my - ry) * 0.08;
+        cursor.style.transform = `translate(${cx}px, ${cy}px) translate(-50%,-50%)`;
+        ring.style.transform   = `translate(${rx}px, ${ry}px) translate(-50%,-50%)`;
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+
+      document.querySelectorAll('a, button, [data-magnetic], .row').forEach(el => {
+        el.addEventListener('mouseenter', () => {
+          cursor.classList.add('grow');
+          ring.classList.add('grow');
+        });
+        el.addEventListener('mouseleave', () => {
+          cursor.classList.remove('grow');
+          ring.classList.remove('grow');
+        });
+      });
+    } else {
+      cursor.style.display = 'none';
+      ring.style.display = 'none';
+    }
+
+    /* ============================================================
+       4. BARRE DE PROGRESSION SCROLL
+    ============================================================ */
+    const progressEl = document.querySelector('.progress');
+    const updateProgress = () => {
+      const h = document.documentElement;
+      const max = h.scrollHeight - h.clientHeight;
+      const p = max > 0 ? h.scrollTop / max : 0;
+      progressEl.style.transform = `scaleX(${Math.min(1, Math.max(0, p))})`;
+    };
+
+    /* ============================================================
+       6. PARALLAXE HERO (halo) + aurora qui suit le curseur
+    ============================================================ */
+    const hero = document.querySelector('.hero');
+    const heroAurora = document.querySelector('.hero-aurora');
+    const heroStyle = document.createElement('style');
+    heroStyle.textContent = '.hero::before{ transform: translate(-50%, calc(-50% + var(--py, 0px))) !important; }';
+    document.head.appendChild(heroStyle);
+
+    let scrollRaf = false;
+    const onScroll = () => {
+      if (scrollRaf) return;
+      scrollRaf = true;
+      requestAnimationFrame(() => {
+        const y = window.scrollY;
+        if (hero && !reduced) hero.style.setProperty('--py', `${y * 0.4}px`);
+        if (heroAurora && hero) heroAurora.style.opacity = hero.getBoundingClientRect().bottom > 200 ? '' : '0';
+        updateProgress();
+        scrollRaf = false;
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive:true });
+    window.addEventListener('resize', updateProgress);
+    updateProgress();
+
+    if (fine && !reduced && hero && heroAurora){
+      let ax = 0, ay = 0, tx = 0, ty = 0;
+      hero.addEventListener('mousemove', e => {
+        const rect = hero.getBoundingClientRect();
+        tx = e.clientX - rect.left;
+        ty = e.clientY - rect.top;
+      });
+      const auroraLoop = () => {
+        ax += (tx - ax) * 0.12;
+        ay += (ty - ay) * 0.12;
+        heroAurora.style.transform = `translate(${ax}px, ${ay}px) translate(-50%,-50%)`;
+        requestAnimationFrame(auroraLoop);
+      };
+      requestAnimationFrame(auroraLoop);
+    }
+
+    /* ============================================================
+       7. REVEAL + OBSERVERS
+    ============================================================ */
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+
+    document.querySelectorAll('.reveal, [data-split], [data-reveal]').forEach(el => {
+      if (el.closest('.hero')) return; // le hero se révèle dès le chargement
+      io.observe(el);
+    });
+
+    requestAnimationFrame(() => {
+      document.querySelectorAll('.hero-bottom, .hero-name, .hero-social').forEach(el => el.classList.add('in'));
+    });
+
+    /* ============================================================
+       8. SCRAMBLE SUR LES TITRES DE PROJETS
+    ============================================================ */
+    const SCRAMBLE_CHARS = '!<>-_\\/[]{}—=+*^?#________';
+    class Scramble {
+      constructor(el){
+        this.el = el;
+        this.original = el.textContent;
+        this.running = false;
+      }
+      play(){
+        if (this.running || reduced) return;
+        this.running = true;
+        const original = this.original;
+        const length = original.length;
+        const totalFrames = 22;
+        let frame = 0;
+
+        const tick = () => {
+          const p = frame / totalFrames;
+          let out = '';
+          for (let i = 0; i < length; i++){
+            const ch = original[i];
+            if (ch === ' ' || ch === '-') { out += ch; continue; }
+            const revealAt = (i / length) * 0.7;
+            if (p >= revealAt + 0.35) out += ch;
+            else out += SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+          }
+          this.el.textContent = out;
+          if (frame < totalFrames) {
+            frame++;
+            requestAnimationFrame(tick);
+          } else {
+            this.el.textContent = original;
+            this.running = false;
+          }
+        };
+        tick();
+      }
+    }
+    document.querySelectorAll('[data-scramble]').forEach(el => {
+      const sc = new Scramble(el);
+      const row = el.closest('.row') || el;
+      row.addEventListener('mouseenter', () => sc.play());
+      row.addEventListener('focusin', () => sc.play());
+    });
+
+    /* ============================================================
+       9. APERÇU FLOTTANT DES PROJETS (survol souris)
+    ============================================================ */
+    const peek = document.getElementById('peek');
+    const canPeek = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+    if (peek && canPeek && !reduced){
+      const pNum = document.getElementById('peek-num');
+      const pStatus = document.getElementById('peek-status');
+      const pDesc = document.getElementById('peek-desc');
+      const pTags = document.getElementById('peek-tags');
+      let on = false, px = 0, py = 0, tx = -999, ty = -999, lastProj = null;
+
+      const fill = proj => {
+        pNum.textContent = proj.dataset.num || '';
+        pStatus.textContent = proj.dataset.status || '';
+        pDesc.textContent = proj.dataset.desc || '';
+        const tags = (proj.dataset.tags || '').split(',').map(t => t.trim()).filter(Boolean);
+        pTags.textContent = '';
+        tags.forEach(t => {
+          const li = document.createElement('li');
+          li.className = 'mono';
+          li.textContent = t;
+          pTags.appendChild(li);
+        });
+        pTags.hidden = tags.length === 0;
+      };
+
+      document.querySelectorAll('.project').forEach(proj => {
+        const row = proj.querySelector('.row');
+        if (!row) return;
+        row.addEventListener('mouseenter', e => {
+          lastProj = proj;
+          fill(proj);
+          tx = e.clientX; ty = e.clientY;
+          px = tx; py = ty;
+          peek.classList.add('on');
+          on = true;
+        });
+        row.addEventListener('mouseleave', () => {
+          peek.classList.remove('on');
+          on = false;
+        });
+      });
+
+      window.addEventListener('mousemove', e => {
+        tx = e.clientX; ty = e.clientY;
+        if (on && lastProj) {
+          // La carte peut changer de taille : on la repositionne tout de suite.
+          const w = peek.offsetWidth, h = peek.offsetHeight;
+          let x = tx + 22, y = ty + 22;
+          if (x + w > window.innerWidth - 12) x = tx - w - 18;
+          if (y + h > window.innerHeight - 12) y = ty - h - 18;
+          if (reduced) { px = x; py = y; }
+          else { px += (x - px) * 0.22; py += (y - py) * 0.22; }
+          peek.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px)`;
+        }
+      }, { passive:true });
+    } else if (peek) {
+      peek.style.display = 'none';
+    }
+
+    /* ============================================================
+       9b. FICHE PROJET DÉPLIANTE (au clic, une seule ouverte)
+    ============================================================ */
+    const projects = [...document.querySelectorAll('.project')];
+    let openProject = null;
+
+    const buildPanel = proj => {
+      const title = proj.dataset.title || '';
+      const panel = document.createElement('div');
+      panel.className = 'panel';
+      const clip = document.createElement('div');
+      clip.className = 'panel__clip';
+      const body = document.createElement('div');
+      body.className = 'panel__body';
+
+      const img = proj.dataset.img || '';
+      if (img){
+        const media = document.createElement('div');
+        media.className = 'panel__media';
+        const im = document.createElement('img');
+        im.src = img;
+        im.alt = 'Preview of ' + title;
+        im.loading = 'lazy';
+        media.appendChild(im);
+        body.appendChild(media);
+      } else {
+        body.classList.add('panel__body--noimg');
+      }
+
+      const info = document.createElement('div');
+      info.className = 'panel__info';
+
+      const desc = document.createElement('p');
+      desc.className = 'panel__desc';
+      desc.textContent = proj.dataset.desc || '';
+      info.appendChild(desc);
+
+      const tags = (proj.dataset.tags || '').split(',').map(t => t.trim()).filter(Boolean);
+      if (tags.length){
+        const ul = document.createElement('ul');
+        ul.className = 'panel__tags';
+        tags.forEach(t => {
+          const li = document.createElement('li');
+          li.className = 'mono';
+          li.textContent = t;
+          ul.appendChild(li);
+        });
+        info.appendChild(ul);
+      }
+
+      const link = proj.dataset.link || '';
+      const repo = proj.dataset.repo || '';
+      if (link || repo){
+        const actions = document.createElement('div');
+        actions.className = 'panel__actions';
+        const makeBtn = (href, label, ghost) => {
+          const a = document.createElement('a');
+          a.className = 'panel__link' + (ghost ? ' panel__link--ghost' : '');
+          a.href = href;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.innerHTML = label + ' <span aria-hidden="true">↗</span>';
+          actions.appendChild(a);
+        };
+        if (link) makeBtn(link, 'Open project', false);
+        if (repo) makeBtn(repo, 'Source code', !!link);
+        info.appendChild(actions);
+      }
+
+      body.appendChild(info);
+      clip.appendChild(body);
+      panel.appendChild(clip);
+      return panel;
+    };
+
+    const closeProject = proj => {
+      if (!proj || !proj.classList.contains('open')) return;
+      proj.classList.remove('open');
+      proj.querySelector('.row').setAttribute('aria-expanded', 'false');
+      if (openProject === proj) openProject = null;
+    };
+
+    const openOne = proj => {
+      if (openProject && openProject !== proj) closeProject(openProject);
+      proj.classList.add('open');
+      proj.querySelector('.row').setAttribute('aria-expanded', 'true');
+      openProject = proj;
+      // amène la fiche dans l'écran si elle dépasse en bas
+      setTimeout(() => {
+        if (proj.classList.contains('open')) {
+          proj.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+        }
+      }, 90);
+    };
+
+    projects.forEach(proj => {
+      const row = proj.querySelector('.row');
+      const panel = buildPanel(proj);
+      proj.appendChild(panel);
+      const clip = panel.firstChild;
+      clip.id = 'panel-' + (proj.closest('section')?.id || 'x') + '-' + proj.dataset.num;
+      row.setAttribute('aria-expanded', 'false');
+      row.setAttribute('aria-controls', clip.id);
+      row.addEventListener('click', () => {
+        if (proj.classList.contains('open')) closeProject(proj);
+        else openOne(proj);
+      });
+    });
+
+    /* ============================================================
+       10. MAGNETIC — boutons et liens
+    ============================================================ */
+    if (fine && !reduced){
+      document.querySelectorAll('[data-magnetic]').forEach(el => {
+        const strength = 0.28;
+        el.addEventListener('mousemove', e => {
+          const r = el.getBoundingClientRect();
+          const x = e.clientX - r.left - r.width / 2;
+          const y = e.clientY - r.top - r.height / 2;
+          el.style.transform = `translate(${x * strength}px, ${y * strength}px)`;
+        });
+        el.addEventListener('mouseleave', () => { el.style.transform = ''; });
+      });
+    }
+
+    /* ============================================================
+       11. ANNÉE, COPIE DU PSEUDO DISCORD
+    ============================================================ */
+    const yearEl = document.getElementById('year');
+    if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+    const copyBtn = document.getElementById('copy-discord');
+    if (copyBtn){
+      let timer = 0;
+      copyBtn.addEventListener('click', () => {
+        const text = copyBtn.dataset.copy || '';
+        const done = () => {
+          copyBtn.textContent = 'Copied';
+          copyBtn.classList.add('copied');
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            copyBtn.textContent = 'Copy';
+            copyBtn.classList.remove('copied');
+          }, 1800);
+        };
+        const fallback = () => {
+          const input = document.createElement('textarea');
+          input.value = text;
+          input.setAttribute('readonly', '');
+          input.style.position = 'absolute';
+          input.style.left = '-9999px';
+          document.body.appendChild(input);
+          input.select();
+          try { document.execCommand('copy'); done(); } catch (e) { /* rien */ }
+          document.body.removeChild(input);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(fallback);
+        } else {
+          fallback();
+        }
+      });
+    }
+  })();
+</script>
+
+</body>
+</html>
